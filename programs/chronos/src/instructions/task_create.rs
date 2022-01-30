@@ -5,19 +5,23 @@ use {
 };
 
 #[derive(Accounts)]
-#[instruction(instruction_data: InstructionData, bump: u8)]
+#[instruction(
+    instruction_data: InstructionData, 
+    execute_at: u64, 
+    bump: u8
+)]
 pub struct TaskCreate<'info> {
     #[account(
-        seeds = [SEED_AGENT, signer.key().as_ref()],
-        bump = agent.bump,
-        constraint = agent.owner == signer.key(),
+        seeds = [SEED_DAEMON, signer.key().as_ref()],
+        bump = daemon.bump,
+        constraint = daemon.owner == signer.key(),
         owner = crate::ID
     )]
-    pub agent: Account<'info, Agent>,
+    pub daemon: Account<'info, Daemon>,
 
     #[account(
         init,
-        seeds = [SEED_TASK, agent.key().as_ref()],
+        seeds = [SEED_TASK, daemon.key().as_ref()],
         bump = bump,
         payer = signer,
         space = size_of::<Task>() + std::mem::size_of_val(&instruction_data),
@@ -34,16 +38,18 @@ pub struct TaskCreate<'info> {
 pub fn handler(
     ctx: Context<TaskCreate>,
     instruction_data: InstructionData,
+    execute_at: u64,
     bump: u8,
 ) -> ProgramResult {
     // Get accounts.
-    let agent = &ctx.accounts.agent;
+    let daemon = &ctx.accounts.daemon;
     let task = &mut ctx.accounts.task;
 
-    // Initialize agent account.
-    task.agent = agent.key();
+    // Initialize task account.
+    task.daemon = daemon.key();
     task.instruction_data = instruction_data;
-    task.is_processed = false;
+    task.is_executed = false;
+    task.execute_at = execute_at;
     task.bump = bump;
 
     return Ok(());
