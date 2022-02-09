@@ -1,11 +1,12 @@
 use {
     crate::state::*,
-    anchor_lang::prelude::*,
+    anchor_lang::{prelude::*, solana_program::sysvar},
 };
 
 #[derive(Accounts)]
 #[instruction()]
 pub struct HealthCheck<'info> {
+    #[account(address = sysvar::clock::ID)]
     pub clock: Sysvar<'info, Clock>,
 
     #[account(
