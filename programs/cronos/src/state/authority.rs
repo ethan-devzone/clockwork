@@ -1,8 +1,8 @@
-use crate::pda::PDA;
-
-use anchor_lang::prelude::*;
-
-use std::convert::TryFrom;
+use {
+    crate::pda::PDA,
+    anchor_lang::{prelude::*, AnchorDeserialize},
+    std::convert::TryFrom,
+};
 
 pub const SEED_AUTHORITY: &[u8] = b"authority";
 
