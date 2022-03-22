@@ -48,6 +48,6 @@ pub fn handler(ctx: Context<DaemonOpen>, daemon_bump: u8, fee_bump: u8) -> Resul
     let fee = &mut ctx.accounts.fee;
     let owner = &ctx.accounts.owner;
 
-    daemon.init(owner.key(), daemon_bump)?;
-    fee.init(daemon.key(), fee_bump)
+    daemon.open(owner.key(), daemon_bump)?;
+    fee.open(daemon.key(), fee_bump)
 }
