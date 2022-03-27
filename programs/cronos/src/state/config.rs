@@ -14,9 +14,10 @@ pub const SEED_CONFIG: &[u8] = b"config";
 #[derive(Debug)]
 pub struct Config {
     pub admin: Pubkey,
-    pub bot_fee: u64,
-    pub program_fee: u64,
     pub bump: u8,
+    pub node_fee: u64,
+    pub program_fee: u64,
+    pub registry_address: Pubkey,
 }
 
 impl Config {
@@ -39,8 +40,8 @@ impl TryFrom<Vec<u8>> for Config {
 #[derive(AnchorSerialize, AnchorDeserialize)]
 pub struct ConfigSettings {
     pub admin: Pubkey,
+    pub node_fee: u64,
     pub program_fee: u64,
-    pub bot_fee: u64,
 }
 /**
  * ConfigAccount
@@ -55,16 +56,19 @@ pub trait ConfigAccount {
 impl ConfigAccount for Account<'_, Config> {
     fn open(&mut self, admin: Pubkey, bump: u8) -> Result<()> {
         self.admin = admin;
-        self.bot_fee = 0; // Lamports to pay bot per task exec
-        self.program_fee = 0; // Lamports to pay to program per task exec
         self.bump = bump;
+        self.node_fee = 0; // Lamports to pay node per task exec
+        self.program_fee = 0; // Lamports to pay to program per task exec
+        
+        // TODO initialize registry_address
+
         Ok(())
     }
 
     fn update(&mut self, admin: &Signer, settings: ConfigSettings) -> Result<()> {
         require!(self.admin == admin.key(), CronosError::NotAuthorizedAdmin);
         self.admin = settings.admin;
-        self.bot_fee = settings.bot_fee;
+        self.node_fee = settings.node_fee;
         self.program_fee = settings.program_fee;
         Ok(())
     }
