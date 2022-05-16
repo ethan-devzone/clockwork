@@ -10,23 +10,24 @@ use crate::{
 
 pub fn create(client: &Arc<Client>) -> Result<(), CliError> {
     let owner = client.payer_pubkey();
-    let yogi_pda = cronos_sdk::scheduler::state::Yogi::pda(owner);
-    let fee_pda = cronos_sdk::scheduler::state::Fee::pda(yogi_pda.0);
-    let ix = cronos_sdk::scheduler::instruction::yogi_new(fee_pda.0, owner, owner, yogi_pda.0);
+    let manager_pda = cronos_sdk::scheduler::state::Manager::pda(owner);
+    let fee_pda = cronos_sdk::scheduler::state::Fee::pda(manager_pda.0);
+    let ix =
+        cronos_sdk::scheduler::instruction::manager_new(fee_pda.0, owner, owner, manager_pda.0);
     sign_and_submit(client, &[ix], &[client.payer()]);
-    get(client, &yogi_pda.0)
+    get(client, &manager_pda.0)
 }
 
 pub fn get(client: &Arc<Client>, address: &Pubkey) -> Result<(), CliError> {
     let data = client
         .get_account_data(&address)
         .map_err(|_err| CliError::AccountNotFound(address.to_string()))?;
-    let yogi_data = cronos_sdk::scheduler::state::Yogi::try_from(data)
+    let manager_data = cronos_sdk::scheduler::state::Manager::try_from(data)
         .map_err(|_err| CliError::AccountDataNotParsable(address.to_string()))?;
     println!(
         "Explorer: {}",
         solana_explorer_url(SolanaExplorerAccountType::Account, address.to_string())
     );
-    println!("{:#?}", yogi_data);
+    println!("{:#?}", manager_data);
     Ok(())
 }
