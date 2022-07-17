@@ -33,7 +33,7 @@ pub fn handler(ctx: Context<QueueResume>, skip_forward: bool) -> Result<()> {
 
     // Skip forward, if required
     if skip_forward {
-        queue.exec_at = queue.next_exec_at(clock.unix_timestamp);
+        queue.process_at = queue.next_process_at(clock.unix_timestamp);
     }
 
     // Pause the queue
