@@ -41,7 +41,6 @@ pub fn handler(
     let task = &mut ctx.accounts.task;
 
     // TODO verify ixs
-    // TODO suport new schedule
     // TODO re-allocate aaccount space
     task.ixs = ixs;
 
