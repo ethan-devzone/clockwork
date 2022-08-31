@@ -3,10 +3,10 @@ use {crate::state::*, anchor_lang::prelude::*};
 #[derive(Accounts)]
 #[instruction(settings: ConfigSettings)]
 pub struct ConfigUpdate<'info> {
-    #[account(mut, address = config.admin)]
+    #[account(mut)]
     pub admin: Signer<'info>,
 
-    #[account(mut, seeds = [SEED_CONFIG], bump)]
+    #[account(mut, seeds = [SEED_CONFIG], bump, has_one = admin)]
     pub config: Account<'info, Config>,
 }
 

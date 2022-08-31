@@ -1,5 +1,4 @@
 use {
-    crate::errors::ClockworkError,
     anchor_lang::{prelude::*, AnchorDeserialize},
     std::convert::TryFrom,
 };
@@ -51,7 +50,7 @@ pub struct ConfigSettings {
 pub trait ConfigAccount {
     fn init(&mut self, admin: Pubkey, mint: Pubkey) -> Result<()>;
 
-    fn update(&mut self, admin: &Signer, settings: ConfigSettings) -> Result<()>;
+    fn update(&mut self, settings: ConfigSettings) -> Result<()>;
 }
 
 impl ConfigAccount for Account<'_, Config> {
@@ -62,12 +61,10 @@ impl ConfigAccount for Account<'_, Config> {
         Ok(())
     }
 
-    fn update(&mut self, admin: &Signer, settings: ConfigSettings) -> Result<()> {
-        require!(
-            self.admin == admin.key(),
-            ClockworkError::AdminAuthorityInvalid
-        );
+    fn update(&mut self, settings: ConfigSettings) -> Result<()> {
         self.admin = settings.admin;
+        self.mint = settings.mint;
+        self.slots_per_rotation = settings.slots_per_rotation;
         Ok(())
     }
 }
