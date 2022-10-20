@@ -3,10 +3,7 @@ use {
         prelude::borsh::BorshSchema,
         prelude::Pubkey,
         prelude::*,
-        solana_program::{
-            self, clock::UnixTimestamp, instruction::Instruction, slot_history::Slot,
-            stake_history::Epoch,
-        },
+        solana_program::{self, instruction::Instruction},
         AnchorDeserialize,
     },
     static_pubkey::static_pubkey,
@@ -33,17 +30,17 @@ pub fn anchor_sighash(name: &str) -> [u8; 8] {
 #[derive(AnchorDeserialize, AnchorSerialize, BorshSchema, Clone, Debug, PartialEq)]
 pub struct ClockData {
     /// The current slot.
-    pub slot: Slot,
+    pub slot: u64,
     /// The timestamp of the first slot in this Solana epoch.
-    pub epoch_start_timestamp: UnixTimestamp,
+    pub epoch_start_timestamp: i64,
     /// The bank epoch.
-    pub epoch: Epoch,
+    pub epoch: u64,
     /// The future epoch for which the leader schedule has most recently been calculated.
-    pub leader_schedule_epoch: Epoch,
+    pub leader_schedule_epoch: u64,
     /// Originally computed from genesis creation time and network time
     /// in slots (drifty); corrected using validator timestamp oracle as of
     /// timestamp_correction and timestamp_bounding features.
-    pub unix_timestamp: UnixTimestamp,
+    pub unix_timestamp: i64,
 }
 
 impl From<Clock> for ClockData {
