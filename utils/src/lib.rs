@@ -77,13 +77,13 @@ impl TryFrom<Vec<u8>> for ClockData {
     }
 }
 
-/// A response value target programs can return to update the queue.
+/// A response value target programs can return to update the thread.
 #[derive(AnchorDeserialize, AnchorSerialize, Clone, Debug)]
 pub struct CrankResponse {
-    /// The kickoff instruction to use on the next triggering of the queue.
+    /// The kickoff instruction to use on the next triggering of the thread.
     /// If none, the kickoff instruction remains unchanged.
     pub kickoff_instruction: Option<InstructionData>,
-    /// The next instruction to use on the next crank of the queue.
+    /// The next instruction to use on the next crank of the thread.
     pub next_instruction: Option<InstructionData>,
 }
 
